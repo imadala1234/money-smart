@@ -246,7 +246,7 @@ function tick() {
     if (s.interest.on && dom === 1 && s.meta.lastInt !== mk) {
       live(s.kids).forEach(k => {
         const v = Math.round(bal(s, k.id).save * s.interest.rate) / 100, t = Date.now();
-        if (v > 0) { s.tx.push({ id: nid(), kid: k.id, type: 'dep', jar: 'save', amt: v, cat: 'Interest', note: s.interest.rate + '% on Save', date: t, u: t }); note(s, k.id, '📈 Interest ' + money(v) + ' added to Save'); }
+        if (v > 0) { s.tx.push({ id: nid(), kid: k.id, type: 'dep', jar: 'save', amt: v, cat: 'Interest', note: s.interest.rate + '% on Save', date: t, u: t }); note(s, k.id, '📈 Extra interest from Nanna ' + money(v) + ' added'); }
       });
       s.meta.lastInt = mk; changed = true;
     }
@@ -255,8 +255,8 @@ function tick() {
     if (bi && bi.on && bi.rate > 0 && lastDay && s.meta.lastBank !== mk) {
       const mr = bi.rate / (bi.per === 'year' ? 12 : 1);
       live(s.kids).forEach(k => {
-        const v = Math.round(Math.max(0, bal(s, k.id).bank) * mr) / 100, t = Date.now();
-        if (v > 0) { s.tx.push({ id: nid(), kid: k.id, type: 'dep', jar: 'bank', amt: v, cat: 'Interest', note: 'Youth saver ' + bi.rate + '% ' + (bi.per === 'year' ? 'p.a.' : 'a month'), date: t, u: t }); note(s, k.id, '🏦 Bank interest ' + money(v) + ' added'); }
+        const v = Math.round(Math.max(0, bal(s, k.id).save) * mr) / 100, t = Date.now();
+        if (v > 0) { s.tx.push({ id: nid(), kid: k.id, type: 'dep', jar: 'save', amt: v, cat: 'Interest', note: 'Youth saver ' + bi.rate + '% ' + (bi.per === 'year' ? 'p.a.' : 'a month'), date: t, u: t }); note(s, k.id, '🏦 Youth saver interest ' + money(v) + ' added'); }
       });
       s.meta.lastBank = mk; changed = true;
     }
@@ -272,16 +272,16 @@ function tick() {
 function writeSheet(s) {
   const ss = SpreadsheetApp.getActive(); if (!ss) return;
   const names = {}; live(s.profiles).forEach(p => names[p.id] = p.name);
-  const J = { save: 'Save', spend: 'Spend', bank: 'Bank' };
+  const J = { save: 'Youth saver', spend: 'Everyday', bank: 'Old Bank' };
   const rows = live(s.tx).slice().sort((a, b) => new Date(b.date) - new Date(a.date)).map(t => [
     new Date(t.date), names[t.kid] || t.kid, t.type === 'move' ? J[t.from] + ' → ' + J[t.to] : t.type === 'allow' ? 'Allowance' : t.type === 'open' ? 'Opening balance' : t.type === 'spend' ? 'Spend' : 'In',
-    t.jar ? J[t.jar] : t.type === 'allow' ? 'Save + Spend' : '', t.type === 'spend' ? -t.amt : t.amt, t.cat || '', t.note || '']);
+    t.jar ? J[t.jar] : t.type === 'allow' ? 'Youth saver + Everyday' : '', t.type === 'spend' ? -t.amt : t.amt, t.cat || '', t.note || '']);
   const sh = ss.getSheetByName('Activity') || ss.insertSheet('Activity');
   sh.clear(); sh.getRange(1, 1, 1, 7).setValues([['Date', 'Boy', 'Type', 'Jar', 'Amount', 'Category', 'Note']]).setFontWeight('bold');
   if (rows.length) { sh.getRange(2, 1, rows.length, 7).setValues(rows); sh.getRange(2, 1, rows.length, 1).setNumberFormat('d mmm yyyy'); sh.getRange(2, 5, rows.length, 1).setNumberFormat('$#,##0.00'); }
   const bs = ss.getSheetByName('Balances') || ss.insertSheet('Balances');
   const brows = live(s.kids).map(k => { const b = bal(s, k.id); return [names[k.id] || k.id, b.save, b.spend, b.bank, b.save + b.spend + b.bank]; });
-  bs.clear(); bs.getRange(1, 1, 1, 5).setValues([['Boy', 'Save', 'Spend', 'Bank', 'Total']]).setFontWeight('bold');
+  bs.clear(); bs.getRange(1, 1, 1, 5).setValues([['Boy', 'Youth saver', 'Everyday', 'Old Bank', 'Total']]).setFontWeight('bold');
   if (brows.length) bs.getRange(2, 1, brows.length, 5).setValues(brows).setNumberFormat('$#,##0.00');
   bs.getRange(brows.length + 3, 1).setValue('Updated ' + Utilities.formatDate(new Date(), TZ, 'd MMM yyyy h:mm a'));
 }
