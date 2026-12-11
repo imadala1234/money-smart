@@ -41,7 +41,7 @@ button,input,select{font:inherit;color:inherit}
 <div class="art" id="art" aria-hidden="true"></div>
 <style>
 .splash{position:fixed;inset:0;z-index:40;display:grid;place-content:center;justify-items:center;gap:4px;background:#10203a;color:#fff;transition:opacity .45s;cursor:pointer}
-.splash.out{opacity:0;pointer-events:none}.splash:not(.go)>*{visibility:hidden}
+.splash.bye{opacity:0;pointer-events:none}.splash:not(.go)>*{visibility:hidden}
 .sa{position:relative;width:min(80vw,46vh,400px);aspect-ratio:1}
 .sa::before{content:"";position:absolute;inset:-70%;z-index:-1;background:radial-gradient(closest-side,#11283c 40%,#10213a 75%,#10203a);pointer-events:none}
 .sa img{position:absolute;display:block;user-select:none;-webkit-user-drag:none}
@@ -552,7 +552,7 @@ function profModal(){const p=draft,tk={name:p.name,pic:p.pic,colour:p.colour};
  <div class="g2"><button class="btn" id="psaveP">Save</button><button class="btn soft" id="mx">Cancel</button></div>`)}
 document.addEventListener('change',e=>{if(e.target.id!=='pfile'||!e.target.files[0])return;keepName();const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),S=180;c.width=c.height=S;const m=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);draft.pic={t:'i',v:c.toDataURL('image/jpeg',.82)};profModal()};im.onerror=()=>toast('Could not read that picture');im.src=fr.result};fr.readAsDataURL(e.target.files[0])});
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>render(1));
-{const sp=$('#splash');let gone=0,started=0;const go=()=>{if(gone)return;gone=1;sp.classList.add('go','out');setTimeout(()=>sp.remove(),500)};
+{const sp=$('#splash');let gone=0,started=0;const go=()=>{if(gone)return;gone=1;sp.classList.add('go','bye');setTimeout(()=>sp.remove(),500)};
  const start=()=>{if(started||gone)return;started=1;sp.classList.add('go');setTimeout(go,RM()?250:2300)};
  Promise.all([...sp.querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0)).then(start);setTimeout(start,900);sp.addEventListener('click',go)}
 
