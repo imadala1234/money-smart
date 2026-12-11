@@ -276,6 +276,8 @@ const seedClaims=()=>[{id:1,chore:3,title:'Unload the dishwasher',price:2,kid:'s
 let chores=[],claims=[];
 let wishes=[];
 let interest={on:false,rate:2};
+let bankInt={on:false,rate:6,per:'year'};
+const bankRate=()=>bankInt.rate/(bankInt.per==='year'?12:1);
 let parent2={on:true,name:'Amma',colour:'#FB7185'};
 let inbox=[];
 const GOALPICS=['bike','pad','handheld','laptop','computer','books','phones','bat','gift','trophy','rocket','target'];
@@ -398,14 +400,14 @@ function pSetAdmin(){const p=prefs[view];return`<div class="scr"><div class="car
  ${acc('look','Appearance',(p.mode[0].toUpperCase()+p.mode.slice(1))+' · '+THEMES[p.theme][0],themeBody())}
  ${acc('allow','Weekly allowance',kids.map(k=>k.allow.on?money(k.allow.amt)+' '+DAYS[k.allow.day]:'Off').join(' · '),kids.map(k=>`<div class="sub"><div class="row" style="justify-content:space-between">${av(k)}<b style="flex:1">${esc(k.name)}</b><input type="checkbox" class="tg" data-aon="${k.id}" ${k.allow.on?'checked':''} aria-label="Allowance on for ${esc(k.name)}"></div>
   <div class="g3"><label>Amount<input type="number" min="0" step="0.5" value="${k.allow.amt}" data-aamt="${k.id}"></label><label>Day<select data-aday="${k.id}">${DAYS.map((d,i)=>`<option value="${i}" ${i===k.allow.day?'selected':''}>${d}</option>`).join('')}</select></label><label>To Save<select data-asave="${k.id}">${[0,10,20,25,30,40,50,60,75,100].map(v=>`<option value="${v}" ${v===k.allow.save?'selected':''}>${v}%</option>`).join('')}</select></label></div></div>`).join('')+'<p class="mute" style="margin:0;font-size:13px">Paid automatically on the day, early morning.</p>')}
- ${acc('bank','Bank accounts',kids.map(k=>money(bal(k.id).bank)).join(' · '),kids.map(k=>{const o=tx.find(t=>t.kid===k.id&&t.type==='open');return`<div class="sub"><div class="row">${av(k)}<b>${esc(k.name)}</b></div>
+ ${acc('bank','Bank accounts',kids.map(k=>money(bal(k.id).bank)).join(' · ')+(bankInt.on?' · '+bankInt.rate+'% '+(bankInt.per==='year'?'p.a.':'a month'):''),`<div class="sub">${tg('bint',bankInt.on,'Youth saver interest','Paid into Bank on the last day of each month')}<div class="g2"><label>Rate (%)<input id="brate" type="number" inputmode="decimal" min="0" max="50" step="0.05" value="${bankInt.rate}"></label><label>Per<select id="bper"><option value="year" ${bankInt.per==='year'?'selected':''}>Year (paid monthly)</option><option value="month" ${bankInt.per==='month'?'selected':''}>Month</option></select></label></div><small class="mute" style="font-weight:700">This month: ${kids.map(k=>esc(k.name)+' '+money(Math.max(0,bal(k.id).bank)*bankRate()/100)).join(' · ')}</small></div>`+kids.map(k=>{const o=tx.find(t=>t.kid===k.id&&t.type==='open');return`<div class="sub"><div class="row">${av(k)}<b>${esc(k.name)}</b></div>
   <input id="bn${k.id}" value="${esc(o?.note||'')}" placeholder="Account name" aria-label="Account name">
   <div class="g2"><input id="bb${k.id}" type="number" inputmode="decimal" min="0" step="0.01" value="${o?o.amt:''}" placeholder="Starting $" aria-label="Starting balance"><input id="bd${k.id}" type="date" value="${o?dstr(o.date):''}" aria-label="As of"></div>
   <button class="btn soft" data-bank="${k.id}">Save starting balance</button></div>`}).join(''))}
  ${acc('goal','Goals',kids.map(k=>k.goal?esc(k.goal.name):'None').join(' · '),kids.map(k=>`<div class="set"><div class="t"><b>${esc(k.name)}</b><small>${k.goal?esc(k.goal.name)+' · '+money(k.goal.target):'No goal'}</small></div><button class="btn soft sm" data-goal="${k.id}">Edit</button></div>`).join(''))}
  ${acc('rq','Request rules','Max '+money(rules.max)+(rules.allowSave?' · Save allowed':''),tg('allowSave',rules.allowSave,'Can use Save jar','If Spend is short')+tg('alerts',rules.alerts,'Notify me','On new requests')+`<div class="set"><div class="t"><b>Max request</b></div><input type="number" min="0" step="5" value="${rules.max}" id="rmax" style="width:100px"></div>`)}
  ${acc('boys','Boys, profiles & PINs',kids.map(k=>esc(k.name)).join(' · '),kids.map(k=>`<div class="set"><div class="t row">${av(k)}<b>${esc(k.name)}</b></div><div class="row" style="flex-wrap:nowrap;gap:6px"><button class="btn soft sm" data-prof="${k.id}">Profile</button><button class="btn soft sm" data-pin="${k.id}">PIN</button></div></div>`).join(''))}
- ${acc('int','Interest from Nanna',interest.on?interest.rate+'% a month on Save':'Off',tg('int',interest.on,'Pay interest','On the 1st of each month')+`<div class="set"><div class="t"><b>Rate per month</b><small>${kids.map(k=>esc(k.name)+' '+money(bal(k.id).save*interest.rate/100)).join(' · ')}</small></div><select id="irate" style="width:90px">${[1,2,3,5,10].map(v=>`<option value="${v}" ${v===interest.rate?'selected':''}>${v}%</option>`).join('')}</select></div><p class="mute" style="margin:0;font-size:13px">Paid automatically on the 1st of each month.</p>`)}
+ ${acc('int','Interest from Nanna (Save jar)',interest.on?interest.rate+'% a month on Save':'Off',tg('int',interest.on,'Pay interest','On the 1st of each month')+`<div class="set"><div class="t"><b>Rate per month</b><small>${kids.map(k=>esc(k.name)+' '+money(bal(k.id).save*interest.rate/100)).join(' · ')}</small></div><select id="irate" style="width:90px">${[1,2,3,5,10].map(v=>`<option value="${v}" ${v===interest.rate?'selected':''}>${v}%</option>`).join('')}</select></div><p class="mute" style="margin:0;font-size:13px">Paid automatically on the 1st of each month.</p>`)}
  ${acc('lockj','Spending lock',kids.filter(k=>k.freeze).map(k=>esc(k.name)).join(', ')||'Nothing locked',kids.map(k=>`<div class="set"><div class="t row" style="flex-wrap:nowrap">${av(k)}<div><b>${esc(k.name)}</b><small>${k.freeze?'Can’t ask to buy':'Can ask to buy'}</small></div></div><input type="checkbox" class="tg" data-frz="${k.id}" ${k.freeze?'checked':''} aria-label="Lock spending for ${esc(k.name)}"></div>`).join(''))}
  ${acc('par','Second parent',parent2.on?esc(parent2.name)+' can manage':'Off',tg('p2',parent2.on,'Second parent login','Same controls as Nanna')+`<label>Name<input id="p2n" value="${esc(parent2.name)}" maxlength="16"></label>`)}
  ${acc('links','Phone links','Copy each person’s link',[['su',kids.find(k=>k.id==='su')?.name||'Suryansh'],['sb',kids.find(k=>k.id==='sb')?.name||'Subhash'],...(parent2.on?[['amma',parent2.name]]:[]),['admin','Nanna']].map(([u,n])=>`<div class="set"><div class="t"><b>${esc(n)}</b><small>Opens with their own PIN</small></div><button class="btn soft sm" data-link="${u}">Copy link</button></div>`).join(''))}
@@ -498,9 +500,11 @@ document.addEventListener('click',e=>{const rv=e.target.closest('[data-rev]');if
  else if(b.id==='rsend'){const it=$('#ri').value.trim(),p=parseFloat($('#rp').value);if(!it||!(p>0))return toast('Add what and the price');if(p>rules.max)return toast('Over the '+money(rules.max)+' limit');kidApi('request',{item:it,price:p,reason:$('#rr').value.trim()}).then(ok=>ok&&toast('Sent to Nanna'))}
 });
 document.addEventListener('change',e=>{const el=e.target,d=el.dataset;
- if(d.tg){const v=el.checked;if(d.tg==='hide'){prefs[view].hide=v;revealed={};savePrefs()}else if(d.tg==='sound'){prefs[view].sound=v;savePrefs()}else if(d.tg==='knot'){prefs[view].notify=v;savePrefs()}else if(d.tg==='int')interest.on=v;else if(d.tg==='p2')parent2.on=v;else rules[d.tg]=v;return render(1)}
+ if(d.tg){const v=el.checked;if(d.tg==='hide'){prefs[view].hide=v;revealed={};savePrefs()}else if(d.tg==='sound'){prefs[view].sound=v;savePrefs()}else if(d.tg==='knot'){prefs[view].notify=v;savePrefs()}else if(d.tg==='int')interest.on=v;else if(d.tg==='bint')bankInt.on=v;else if(d.tg==='p2')parent2.on=v;else rules[d.tg]=v;return render(1)}
  if(d.frz){kid(d.frz).freeze=el.checked;notify(d.frz,el.checked?'🔒 Spending is locked for now':'🔓 Spending is unlocked');return render(1)}
  if(el.id==='irate'){interest.rate=+el.value;return render(1)}
+ if(el.id==='brate'){bankInt.rate=Math.min(50,Math.max(0,parseFloat(el.value)||0));return render(1)}
+ if(el.id==='bper'){bankInt.per=el.value;return render(1)}
  if(el.id==='p2n'){parent2.name=el.value.trim()||'Amma';return render(1)}
  if(el.id==='msel'){prefs[view].mode=el.value;savePrefs();return render(1)}
  if(el.id==='tsel'){prefs[view].theme=+el.value;savePrefs();return render(1)}
@@ -535,9 +539,9 @@ let HOUSE=qs.get('h')||ls('ms-house'),USER=qs.get('u')||ls('ms-user'),TOK=null,V
 if(qs.get('h')&&qs.get('u')){lsSet('ms-house',HOUSE);lsSet('ms-user',USER)}
 if(USER&&!NAMES[USER])USER=null;
 async function api(body){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),30000);let r;try{r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({house:HOUSE},body)),signal:ctl.signal})}finally{clearTimeout(tm)}if(!r.ok)throw new Error('net');return r.json()}
-const SC=['kids','profiles','tx','reqs','chores','claims','wishes','inbox'],SG=['rules','interest','parent2'];
+const SC=['kids','profiles','tx','reqs','chores','claims','wishes','inbox'],SG=['rules','interest','parent2','bankInt'];
 const sig=x=>JSON.stringify(Object.assign({},x,{u:0}));
-function ser(){return{kids:kids.map(k=>({id:k.id,allow:k.allow,freeze:!!k.freeze,u:k.u||0})),profiles:kids.map(k=>({id:k.id,name:k.name,pic:k.pic||null,colour:k.colour,goal:k.goal||null,u:k.pu||0})),tx,reqs,chores,claims,wishes,inbox,rules,interest,parent2}}
+function ser(){return{kids:kids.map(k=>({id:k.id,allow:k.allow,freeze:!!k.freeze,u:k.u||0})),profiles:kids.map(k=>({id:k.id,name:k.name,pic:k.pic||null,colour:k.colour,goal:k.goal||null,u:k.pu||0})),tx,reqs,chores,claims,wishes,inbox,rules,interest,parent2,bankInt}}
 function takeSnap(){const st=ser();snap={};SC.forEach(c=>st[c].forEach(x=>snap[c+':'+x.id]=sig(x)));SG.forEach(c=>snap[c]=sig(st[c]||{}))}
 function diffOut(){const st=ser(),now=Date.now(),out={};let n=0;
  SC.forEach(c=>{const seen=new Set();out[c]=st[c].filter(x=>{seen.add(c+':'+x.id);if(snap[c+':'+x.id]===sig(x))return false;n++;return true}).map(x=>Object.assign({},x,{u:now}));
@@ -547,7 +551,7 @@ function apply(st){V=st.v||0;const P=st.profiles||[];
  kids=(st.kids||[]).map(k=>{const p=P.find(x=>x.id===k.id)||{};return Object.assign({},k,{name:p.name||NAMES[k.id]||k.id,pic:p.pic||null,colour:p.colour||'#0D9488',goal:p.goal||null,pu:p.u||0})});
  const D=a=>(a||[]).map(x=>Object.assign({},x,{date:new Date(x.date)}));
  tx=D(st.tx);reqs=D(st.reqs);claims=D(st.claims);chores=(st.chores||[]).slice();wishes=(st.wishes||[]).slice();inbox=(st.inbox||[]).slice();
- rules=st.rules||rules;interest=st.interest||interest;parent2=st.parent2||parent2;takeSnap();loaded=true}
+ rules=st.rules||rules;interest=st.interest||interest;bankInt=st.bankInt||bankInt;parent2=st.parent2||parent2;takeSnap();loaded=true}
 let loaded=false;
 const busy=()=>syncing||(loaded&&isAdm()&&diffOut());
 async function sync(){if(!TOK||!isAdm()||!loaded)return;if(syncing){again=true;return}const out=diffOut();if(!out)return;syncing=true;

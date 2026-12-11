@@ -46,8 +46,9 @@ function blank() {
     tx: [], reqs: [], chores: [], claims: [], wishes: [], inbox: [],
     rules: { allowSave: true, max: 100, alerts: true, u: now },
     interest: { on: false, rate: 2, u: now },
+    bankInt: { on: false, rate: 6, per: 'year', u: now },
     parent2: { on: true, name: 'Amma', colour: '#FB7185', u: now },
-    meta: { lastAllow: {}, lastInt: '' }
+    meta: { lastAllow: {}, lastInt: '', lastBank: '' }
   };
 }
 
@@ -140,6 +141,7 @@ function view(s, user) {
     inbox: live(s.inbox).filter(m => m.to === user && !m.seen),
     rules: { allowSave: s.rules.allowSave, max: s.rules.max },
     interest: { on: s.interest.on, rate: s.interest.rate },
+    bankInt: s.bankInt ? { on: s.bankInt.on, rate: s.bankInt.rate, per: s.bankInt.per } : null,
     parent2: { on: s.parent2.on, name: s.parent2.name }
   }};
 }
@@ -157,7 +159,7 @@ function mergeArr(a, b) {
 }
 function merge(s, c) {
   ['kids', 'profiles', 'tx', 'reqs', 'chores', 'claims', 'wishes', 'inbox'].forEach(k => { if (c[k]) s[k] = mergeArr(s[k], c[k]); });
-  ['rules', 'interest', 'parent2'].forEach(k => { if (c[k] && (c[k].u || 0) > ((s[k] || {}).u || 0)) s[k] = c[k]; });
+  ['rules', 'interest', 'parent2', 'bankInt'].forEach(k => { if (c[k] && (c[k].u || 0) > ((s[k] || {}).u || 0)) s[k] = c[k]; });
   return s;
 }
 
@@ -247,6 +249,16 @@ function tick() {
         if (v > 0) { s.tx.push({ id: nid(), kid: k.id, type: 'dep', jar: 'save', amt: v, cat: 'Interest', note: s.interest.rate + '% on Save', date: t, u: t }); note(s, k.id, '📈 Interest ' + money(v) + ' added to Save'); }
       });
       s.meta.lastInt = mk; changed = true;
+    }
+    const tmr = new Date(now.getTime() + 864e5), lastDay = +Utilities.formatDate(tmr, TZ, 'd') === 1;
+    const bi = s.bankInt;
+    if (bi && bi.on && bi.rate > 0 && lastDay && s.meta.lastBank !== mk) {
+      const mr = bi.rate / (bi.per === 'year' ? 12 : 1);
+      live(s.kids).forEach(k => {
+        const v = Math.round(Math.max(0, bal(s, k.id).bank) * mr) / 100, t = Date.now();
+        if (v > 0) { s.tx.push({ id: nid(), kid: k.id, type: 'dep', jar: 'bank', amt: v, cat: 'Interest', note: 'Youth saver ' + bi.rate + '% ' + (bi.per === 'year' ? 'p.a.' : 'a month'), date: t, u: t }); note(s, k.id, '🏦 Bank interest ' + money(v) + ' added'); }
+      });
+      s.meta.lastBank = mk; changed = true;
     }
     const cut = Date.now() - 30 * 864e5, n0 = s.inbox.length;
     s.inbox = s.inbox.filter(m => !(m.seen && (m.at || 0) < cut));
