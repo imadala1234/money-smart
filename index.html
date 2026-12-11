@@ -73,12 +73,12 @@ main>.scr{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:
 </div>
 
 <style>
-.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(600px,calc(100% - 24px));display:flex;justify-content:space-around;align-items:center;padding:6px;border-radius:26px;z-index:6}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(600px,calc(100% - 24px));display:flex;justify-content:space-around;align-items:center;padding:6px;border-radius:26px;z-index:6;gap:6px}
 .nav button{flex:1;min-height:58px;align-content:center;padding:9px 2px 7px;line-height:1.1;grid-template-rows:auto auto;row-gap:3px!important;border:0;background:none;display:grid;justify-items:center;gap:2px;font-size:12px;font-weight:900;color:light-dark(#1d2440,#f2f4ff);cursor:pointer;position:relative;border-radius:18px}
 .nav button .ico{width:26px;height:26px}.nav .plus .ico{width:30px;height:30px}
 .nav button[aria-current=page]{color:light-dark(var(--acc),#fff);background:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.18));box-shadow:inset 0 0 0 2px var(--acc),0 6px 14px -8px var(--acc)}
 
-.nav .plus{flex:none;width:58px;min-height:58px;border-radius:20px;background:var(--acc);color:#fff;place-items:center;box-shadow:0 8px 20px -8px var(--acc)}
+.nav .plus{flex:none;margin:0 4px;width:58px;min-height:58px;border-radius:20px;background:var(--acc);color:#fff;place-items:center;box-shadow:0 8px 20px -8px var(--acc)}
 .nav .plus[aria-current=page]{background:var(--acc);color:#fff;box-shadow:0 8px 20px -8px var(--acc)}
 .badge{position:absolute;top:3px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:#ff4d57;color:#fff;font-size:11px;line-height:18px;padding:0 5px}
 </style>
@@ -224,6 +224,7 @@ home:'<path d="M7 21 24 7l17 14v18a4 4 0 0 1-4 4H11a4 4 0 0 1-4-4z" fill="#0D948
 list:'<rect x="6" y="6" width="36" height="36" rx="9" fill="#10B981"/><circle cx="15" cy="17" r="2.4" fill="#FBBF24"/><circle cx="15" cy="24" r="2.4" fill="#FBBF24"/><circle cx="15" cy="31" r="2.4" fill="#FBBF24"/><path d="M21 17h13M21 24h13M21 31h9" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>',
 gear:'<g fill="#64748b"><circle cx="24" cy="24" r="13"/><rect x="20.5" y="4" width="7" height="40" rx="2.5"/><rect x="20.5" y="4" width="7" height="40" rx="2.5" transform="rotate(45 24 24)"/><rect x="20.5" y="4" width="7" height="40" rx="2.5" transform="rotate(90 24 24)"/><rect x="20.5" y="4" width="7" height="40" rx="2.5" transform="rotate(135 24 24)"/></g><circle cx="24" cy="24" r="6.5" fill="#FBBF24"/>',
 clock:'<circle cx="24" cy="24" r="19" fill="#0D9488"/><circle cx="24" cy="24" r="14" fill="#fff"/><path d="M24 15v9l6 4" stroke="#1E293B" stroke-width="3.5" fill="none" stroke-linecap="round"/>',
+bell:'<path d="M24 5a12 12 0 0 0-12 12v9l-4 7h32l-4-7v-9A12 12 0 0 0 24 5z" fill="#FBBF24"/><path d="M19 37a5 5 0 0 0 10 0z" fill="#0D9488"/><circle cx="35" cy="11" r="6" fill="#FB7185"/>',
 saver:'<ellipse cx="18" cy="39" rx="12" ry="4" fill="#d97706"/><rect x="6" y="33" width="24" height="6" fill="#d97706"/><ellipse cx="18" cy="33" rx="12" ry="4" fill="#FBBF24"/><rect x="6" y="26" width="24" height="7" fill="#f59e0b"/><ellipse cx="18" cy="26" rx="12" ry="4" fill="#FBBF24"/><rect x="6" y="19" width="24" height="7" fill="#f59e0b"/><ellipse cx="18" cy="19" rx="12" ry="4" fill="#fde68a" stroke="#d97706" stroke-width="1.2"/><path d="M34 40V16" stroke="#10B981" stroke-width="5" stroke-linecap="round"/><path d="M27 21l7-8 7 8" stroke="#10B981" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
 flame:'<path d="M24 3c3 9 14 13 14 26a14 14 0 0 1-28 0c0-7 4-11 6-14 1 5 4 7 6 7-2-7 0-13 2-19z" fill="#FB7185"/><path d="M24 23c2 5 7 7 7 12a7 7 0 0 1-14 0c0-4 2-6 4-8 1 2 2 3 3 3-1-3 0-5 0-7z" fill="#FBBF24"/>',
 fine:'<circle cx="24" cy="24" r="17" fill="#FB7185"/><path d="M15 24h18" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
@@ -398,6 +399,7 @@ const tg=(id,on,title,sub)=>`<div class="set"><div class="t"><b>${title}</b>${su
 const ACI={links:'phones',look:'palette',allow:'cal',bank:'bank',goal:'target',rq:'bag',boys:'people',data:'calc',int:'line',lockj:'lock',par:'people',jobs:'clip'};
 const acc=(id,title,sum,body)=>`<details class="acc" data-acc="${id}" ${openAcc.has(id)?'open':''}><summary><span class="ai">${icon(ACI[id])}</span><span class="t"><b>${title}</b><small>${sum}</small></span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></summary><div class="ab">${body}</div></details>`;
 function pSetAdmin(){const p=prefs[view];return`<div class="scr"><div class="card glass grp">
+ ${pushRow()}
  ${acc('look','Appearance',(p.mode[0].toUpperCase()+p.mode.slice(1))+' · '+THEMES[p.theme][0],themeBody())}
  ${acc('allow','Weekly allowance',kids.map(k=>k.allow.on?money(k.allow.amt)+' '+DAYS[k.allow.day]:'Off').join(' · '),kids.map(k=>`<div class="sub"><div class="row" style="justify-content:space-between">${av(k)}<b style="flex:1">${esc(k.name)}</b><input type="checkbox" class="tg" data-aon="${k.id}" ${k.allow.on?'checked':''} aria-label="Allowance on for ${esc(k.name)}"></div>
   <div class="g3"><label>Amount<input type="number" min="0" step="0.5" value="${k.allow.amt}" data-aamt="${k.id}"></label><label>Day<select data-aday="${k.id}">${DAYS.map((d,i)=>`<option value="${i}" ${i===k.allow.day?'selected':''}>${d}</option>`).join('')}</select></label><label>To Youth saver<select data-asave="${k.id}">${[0,10,20,25,30,40,50,60,75,100].map(v=>`<option value="${v}" ${v===k.allow.save?'selected':''}>${v}%</option>`).join('')}</select></label></div></div>`).join('')+'<p class="mute" style="margin:0;font-size:13px">Paid automatically on the day, early morning.</p>')}
@@ -420,7 +422,8 @@ function pSetKid(){const k=kid(view),p=prefs[view];return`<div class="scr"><div 
  ${acc('look','Appearance',(p.mode[0].toUpperCase()+p.mode.slice(1))+' · '+THEMES[p.theme][0],themeBody())}
  ${tg('hide',p.hide,'Hide my balance','Tap to show')}
  ${tg('sound',p.sound,'Sounds','Coin sound when money comes in')}
- ${tg('knot',p.notify!==false,'Notifications','When Nanna replies or pays')}
+ ${pushRow()}
+ ${tg('knot',p.notify!==false,'In-app messages','Pop-ups when you open the app')}
  <div class="set"><div class="t"><b>My PIN</b></div><button class="btn soft sm" data-pin="${k.id}">Change</button></div>
  <div class="set"><div class="t"><b>Lock app</b></div><button class="btn soft sm" id="lock">Lock</button></div></div>
  <div class="sec">My badges · ${earned(k).length} of ${BADGES.length}</div><div class="card glass"><div class="bdg">${BADGES.map(x=>`<div class="bd ${earned(k).includes(x)?'':'off'}">${icon(x[1])}<span>${x[0]}</span></div>`).join('')}</div></div></div>`}
@@ -476,6 +479,7 @@ document.addEventListener('click',e=>{const rv=e.target.closest('[data-rev]');if
  else if(d.pin)modal(`<h3>New PIN for ${esc(kid(d.pin)?kid(d.pin).name:d.pin==='amma'?parent2.name:'Nanna')}</h3><input id="pn" inputmode="numeric" maxlength="4" placeholder="4 digits" style="font-size:28px;text-align:center;letter-spacing:.4em"><div class="g2"><button class="btn" id="psave" data-k="${d.pin}">Save</button><button class="btn soft" id="mx">Cancel</button></div>`);
  else if(b.id==='psave'){const v=$('#pn').value;if(!/^\d{4}$/.test(v))return toast('PIN must be 4 digits');api({op:'pin',token:TOK,user:d.k,pin:v}).then(r=>{if(r.error)return toast(r.error);close();toast('PIN changed')},()=>toast('No connection'))}
  else if(b.id==='mx')close();
+ else if(b.id==='pushon'){b.disabled=true;b.textContent='…';enablePush()}
  else if(b.id==='fresh')modal(`<h3>Start fresh?</h3><p class="mute" style="margin:0;font-size:14px">This clears every transaction, starting balance, request, job, wish, goal and message for both boys, on every phone. Names, photos, PINs and settings stay. This can’t be undone.</p><button class="btn" id="freshgo" style="background:var(--bad)">Yes, clear everything</button><button class="btn soft" id="mx">Cancel</button>`);
  else if(b.id==='freshgo'){tx=[];reqs=[];claims=[];chores=[];wishes=[];inbox=[];kids.forEach(k=>k.goal=null);close();openAcc.add('bank');render();toast('All clear — add the starting balances')}
  else if(d.gpic){gsel=d.gpic;document.querySelectorAll('[data-gpic]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.gpic===gsel))}
@@ -537,6 +541,22 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>rende
  let gone=0;const go=()=>{if(gone)return;gone=1;sp.classList.add('out');setTimeout(()=>sp.remove(),500)};setTimeout(go,RM()?250:2000);sp.addEventListener('click',go)}
 
 /* ---------- real app: storage, server, sync ---------- */
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function pushRow(){let st,btn='';
+ if(!pushOK())st=/iPhone|iPad/.test(navigator.userAgent)&&!standalone()?'Open Money Smart from its Home Screen icon to turn these on':'This phone can’t show notifications from Money Smart';
+ else if(Notification.permission==='denied')st='Blocked — allow Money Smart in your phone’s notification settings';
+ else if(Notification.permission==='granted'&&ls('ms-push-'+USER)){st='On for this phone';btn='<button class="btn soft sm" id="pushon">Refresh</button>'}
+ else{st='Get a message when something happens';btn='<button class="btn sm" id="pushon">Turn on</button>'}
+ return`<div class="set"><span style="width:36px;height:36px;display:grid;place-items:center;flex:none;border-radius:11px;background:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.1))"><svg class="ico" viewBox="0 0 48 48" style="width:24px;height:24px">${IC.bell}</svg></span><div class="t"><b>Phone notifications</b><small>${st}</small></div>${btn}</div>`}
+const urlB64=x=>{const b=atob(x.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((x.length+3)%4));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function enablePush(){try{const perm=await Notification.requestPermission();if(perm!=='granted'){toast('Notifications weren’t allowed');return render(1)}
+ const reg=await navigator.serviceWorker.ready,k=await api({op:'pushKey',token:TOK});if(!k||!k.key){toast(k&&k.error||'Update the Google script first');return}
+ let sub=await reg.pushManager.getSubscription();
+ if(sub&&sub.options&&sub.options.applicationServerKey){const cur=btoa(String.fromCharCode.apply(null,new Uint8Array(sub.options.applicationServerKey))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');if(cur!==k.key){await sub.unsubscribe();sub=null}}
+ if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64(k.key)});
+ const r=await api({op:'pushSub',token:TOK,sub:JSON.stringify(sub)});if(!r||!r.ok){toast('Couldn’t save: '+(r&&r.error||'no reply'));return}
+ lsSet('ms-push-'+USER,'1');toast('Notifications are on 🔔');render(1)}catch(e){toast('Couldn’t turn on: '+e.message)}}
 function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
