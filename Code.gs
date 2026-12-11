@@ -48,6 +48,8 @@ function blank() {
     interest: { on: false, rate: 2, u: now },
     bankInt: { on: false, rate: 6, per: 'year', u: now },
     parent2: { on: true, name: 'Amma', colour: '#FB7185', u: now },
+    telugu: { on: true, amt: 2, need: 7, jar: 'spend', approve: true, lv: { su: 2, sb: 1 }, u: now },
+    tel: [],
     meta: { lastAllow: {}, lastInt: '', lastBank: '' }
   };
 }
@@ -57,6 +59,12 @@ function load() { return JSON.parse(DriveApp.getFileById(P.getProperty('DATA_ID'
 function save(s) { DriveApp.getFileById(P.getProperty('DATA_ID')).setContent(JSON.stringify(s)); }
 function nid() { return Utilities.getUuid().replace(/-/g, '').slice(0, 12); }
 function live(a) { return (a || []).filter(x => !x.del); }
+// Telugu lessons: settings (parents) and each boy's progress (boys only)
+function telDefaults(s) {
+  if (!s.telugu) s.telugu = { on: true, amt: 2, need: 7, jar: 'spend', approve: true, lv: { su: 2, sb: 1 }, u: 1 };
+  if (!s.tel) s.tel = [];
+  return s;
+}
 function hash(pin) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, pin + '|' + P.getProperty('HOUSE'))); }
 
 /* ---------- web endpoints ---------- */
@@ -106,7 +114,7 @@ function handle(b) {
   lock.waitLock(20000);
   let out;
   try {
-    let s = load();
+    let s = telDefaults(load());
     if (b.op === 'get') return view(s, user);
     if (b.op === 'put') {
       if (!adm) return { error: 'Not allowed' };
@@ -148,7 +156,9 @@ function view(s, user) {
     rules: { allowSave: s.rules.allowSave, max: s.rules.max },
     interest: { on: s.interest.on, rate: s.interest.rate },
     bankInt: s.bankInt ? { on: s.bankInt.on, rate: s.bankInt.rate, per: s.bankInt.per } : null,
-    parent2: { on: s.parent2.on, name: s.parent2.name }
+    parent2: { on: s.parent2.on, name: s.parent2.name },
+    telugu: { on: s.telugu.on, amt: s.telugu.amt, need: s.telugu.need, jar: s.telugu.jar, approve: s.telugu.approve, lv: s.telugu.lv },
+    tel: (s.tel || []).filter(t => t.id === user)
   }};
 }
 
@@ -165,7 +175,7 @@ function mergeArr(a, b) {
 }
 function merge(s, c) {
   ['kids', 'profiles', 'tx', 'reqs', 'chores', 'claims', 'wishes', 'inbox'].forEach(k => { if (c[k]) s[k] = mergeArr(s[k], c[k]); });
-  ['rules', 'interest', 'parent2', 'bankInt'].forEach(k => { if (c[k] && (c[k].u || 0) > ((s[k] || {}).u || 0)) s[k] = c[k]; });
+  ['rules', 'interest', 'parent2', 'bankInt', 'telugu'].forEach(k => { if (c[k] && (c[k].u || 0) > ((s[k] || {}).u || 0)) s[k] = c[k]; });
   return s;
 }
 
@@ -224,6 +234,31 @@ function kidAct(s, me, a, p) {
     pr.name = String(p.name || pr.name).slice(0, 16); pr.pic = pic; pr.colour = String(p.colour || pr.colour).slice(0, 9); pr.u = now;
     return;
   }
+  if (a === 'telugu') {
+    const T = s.telugu;
+    if (!T.on) return { error: 'Telugu lessons are paused' };
+    const d0 = new Date(), dk = Utilities.formatDate(d0, TZ, 'yyyy-MM-dd'), yk = Utilities.formatDate(new Date(d0.getTime() - 864e5), TZ, 'yyyy-MM-dd');
+    let t = s.tel.filter(x => x.id === me)[0];
+    if (!t) { t = { id: me, streak: 0, last: '', learned: [], u: now }; s.tel.push(t); }
+    if (t.last === dk) return;
+    const w = Math.floor(+p.word);
+    if (w >= 0 && w < 5000 && t.learned.indexOf(w) < 0) t.learned.push(w);
+    t.lastWord = w >= 0 && w < 5000 ? w : null;
+    t.streak = (t.last === yk ? t.streak : 0) + 1; t.last = dk; t.u = now;
+    const need = Math.max(2, Math.floor(+T.need) || 7), amt = Math.round(Math.min(50, Math.max(0, +T.amt || 0)) * 100) / 100, jar = T.jar === 'save' ? 'save' : 'spend';
+    if (t.streak >= need) {
+      t.streak = 0;
+      if (amt > 0 && T.approve) {
+        s.claims.push({ id: nid(), chore: 'telugu', title: 'Telugu streak', price: amt, jar: jar, kid: me, status: 'waiting', date: now, u: now });
+        note(s, 'parents', '📚 ' + name + ' finished a ' + need + '-day Telugu streak (' + money(amt) + ' to approve)');
+      } else if (amt > 0) {
+        s.tx.push({ id: nid(), kid: me, type: 'dep', jar: jar, amt: amt, cat: 'Telugu', note: need + '-day streak', date: now, u: now });
+        note(s, me, '📚 Telugu streak! ' + money(amt) + ' added');
+        note(s, 'parents', '📚 ' + name + ' finished a ' + need + '-day Telugu streak');
+      }
+    }
+    return;
+  }
   if (a === 'seen') { s.inbox.forEach(m => { if (m.to === me && !m.seen) { m.seen = true; m.u = now; } }); return; }
   return { error: 'Unknown action' };
 }
@@ -243,7 +278,7 @@ function bal(s, id) {
 function tick() {
   const lock = LockService.getScriptLock(); lock.waitLock(30000);
   try {
-    const s = load(), now = new Date();
+    const s = telDefaults(load()), now = new Date();
     const dk = Utilities.formatDate(now, TZ, 'yyyy-MM-dd'), mk = Utilities.formatDate(now, TZ, 'yyyy-MM');
     const dow = (+Utilities.formatDate(now, TZ, 'u')) % 7, dom = +Utilities.formatDate(now, TZ, 'd');
     s.meta = s.meta || { lastAllow: {}, lastInt: '' };
@@ -272,6 +307,10 @@ function tick() {
         if (v > 0) { s.tx.push({ id: nid(), kid: k.id, type: 'dep', jar: 'save', amt: v, cat: 'Interest', note: 'Youth saver ' + bi.rate + '% ' + (bi.per === 'year' ? 'p.a.' : 'a month'), date: t, u: t }); note(s, k.id, '🏦 Youth saver interest ' + money(v) + ' added'); }
       });
       s.meta.lastBank = mk; changed = true;
+    }
+    if (!s.telugu.on) { // paused: keep streaks from breaking
+      const yk = Utilities.formatDate(new Date(now.getTime() - 864e5), TZ, 'yyyy-MM-dd'), k2 = Utilities.formatDate(new Date(now.getTime() - 2 * 864e5), TZ, 'yyyy-MM-dd');
+      s.tel.forEach(t => { if (t.streak > 0 && t.last === k2) { t.last = yk; changed = true; } });
     }
     const cut = Date.now() - 30 * 864e5, n0 = s.inbox.length;
     s.inbox = s.inbox.filter(m => !(m.seen && (m.at || 0) < cut));

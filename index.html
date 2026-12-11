@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=2">
 <meta name="description" content="Money Smart is a family pocket-money app with clear glass cards, pastel themes and a bottom navigation bar. A parent manages two children's balances, Youth saver and Everyday accounts, weekly allowance, goals and purchase requests; each child has his own view to ask for purchases. Settings hold themes, light and dark mode and app rules.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Tammudu+2:wght@600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm family bank, clear and friendly
    IDEA: frosted glass jars floating over a soft pastel sky
@@ -203,6 +203,19 @@ label{display:grid;gap:4px;font-size:13px;font-weight:800;color:var(--mute)}
 <div class="login" id="login" hidden><div class="lcard glass" id="lcard"></div></div>
 <div class="modal" id="modal"><div class="card glass" id="mbody"></div></div>
 
+<style>
+/* Telugu lessons */
+.tw{font-family:"Baloo Tammudu 2","Noto Sans Telugu",sans-serif;font-weight:700;line-height:1.15}
+.card.tcard{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;overflow:hidden}
+.tbig{font-size:clamp(40px,13vw,60px)}
+.trom{font-size:18px;font-weight:900;color:var(--hi)}
+.tdots{display:flex;gap:6px}.tdots i{flex:1;height:12px;border-radius:6px;background:light-dark(rgba(20,30,70,.12),rgba(255,255,255,.14))}.tdots i.on{background:linear-gradient(90deg,var(--gold),#FB7185)}
+.tsay{width:52px;height:52px;border-radius:50%;border:0;background:var(--gold);color:#2a1d00;display:grid;place-items:center;cursor:pointer;flex:none}.tsay.sm{width:40px;height:40px}
+.topts{display:grid;gap:8px;width:100%}
+.topt{min-height:50px;border-radius:14px;border:2px solid var(--edge);background:var(--glass);color:var(--ink);font:800 16px Nunito,sans-serif;cursor:pointer;padding:6px 10px}
+.topt .tw{font-size:22px}.topt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 22%,transparent)}.topt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 20%,transparent)}
+.topt:focus-visible,.tsay:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
 <script src="config.js"></script>
 <script>
 {
@@ -262,7 +275,7 @@ plus:'<path d="M24 10v28M10 24h28" stroke="#fff" stroke-width="5" stroke-linecap
 const icon=(k,c='')=>`<svg class="ico ${c}" viewBox="0 0 48 48" aria-hidden="true">${IC[k]}</svg>`;
 const ART=[['saver',24,50,1.7,-12],['coin',196,28,1,0],['graph',300,40,1.5,8],['star',96,168,.8,0],['gift',176,150,1.4,10],['coin',352,128,.8,0],['bike',26,236,1.8,0],['pad',284,214,1.7,-10],['books',140,330,1.5,-6],['laptop',276,370,1.7,4],['gift',352,450,1,-12],['note',16,432,1.5,-15],['computer',150,490,1.7,0],['handheld',318,528,1.4,14],['line',34,572,1.5,0],['wallet',112,640,1.3,-6],['trophy',236,630,1.5,-8],['phones',40,730,1.4,10],['rocket',326,700,1.6,20],['bat',168,744,1.5,-20],['calc',20,830,1.3,8],['coin',120,872,.9,0],['star',254,836,1,0],['bank',320,840,1.3,0]];
 document.getElementById('art').innerHTML=`<svg viewBox="0 0 400 940" preserveAspectRatio="xMidYMid slice">${ART.map(([k,x,y,sc,rt])=>`<g transform="translate(${x} ${y}) rotate(${rt} ${24*sc} ${24*sc}) scale(${sc})">${IC[k]}</g>`).join('')}</svg>`;
-const NAVI={jobs:'clip',home:'home',req:'bag',add:'plus',act:'list',set:'gear',ask:'bag',hist:'clock'};
+const NAVI={tel:'books',jobs:'clip',home:'home',req:'bag',add:'plus',act:'list',set:'gear',ask:'bag',hist:'clock'};
 
 const ico=k=>icon(NAVI[k]);
 
@@ -298,6 +311,22 @@ let bankInt={on:false,rate:6,per:'year'};
 const bankRate=()=>bankInt.rate/(bankInt.per==='year'?12:1);
 let parent2={on:true,name:'Amma',colour:'#FB7185'};
 let inbox=[];
+let telugu={on:true,amt:2,need:7,jar:'spend',approve:true,lv:{su:2,sb:1}},tel=[],telOK=false,telTab='today',tq=null;
+const TW=[['అమ్మ','amma','mother',1],['నాన్న','nanna','father',1],['అన్న','anna','elder brother',1],['తమ్ముడు','tammudu','younger brother',1],
+['అక్క','akka','elder sister',1],['చెల్లి','chelli','younger sister',1],['తాత','taata','grandfather',1],['అమ్మమ్మ','ammamma','grandmother (mum’s mum)',1],
+['నీళ్ళు','neellu','water',1],['అన్నం','annam','cooked rice',1],['పాలు','paalu','milk',1],['పండు','pandu','fruit',1],
+['మామిడి పండు','maamidi pandu','mango',1],['అరటి పండు','arati pandu','banana',1],['ఇల్లు','illu','house',1],['పుస్తకం','pustakam','book',1],
+['కుక్క','kukka','dog',1],['పిల్లి','pilli','cat',1],['ఆవు','aavu','cow',1],['డబ్బు','dabbu','money',1],
+['ఎరుపు','erupu','red',1],['ఆకుపచ్చ','aakupachcha','green',1],['నీలం','neelam','blue',1],['నలుపు','nalupu','black',1],['తెలుపు','telupu','white',1],
+['ఒకటి','okati','one',1],['రెండు','rendu','two',1],['మూడు','moodu','three',1],['నాలుగు','naalugu','four',1],['ఐదు','aidu','five',1],
+['సూర్యుడు','sooryudu','sun',1],['చంద్రుడు','chandrudu','moon',1],['తల','tala','head',1],['చెయ్యి','cheyyi','hand',1],['కళ్ళు','kallu','eyes',1],
+['నమస్కారం','namaskaaram','hello (respectful)',2],['ఎలా ఉన్నావు?','elaa unnaavu?','how are you?',2],['నేను బాగున్నాను','nenu baagunnaanu','I am fine',2],
+['ధన్యవాదాలు','dhanyavaadaalu','thank you',2],['నీ పేరు ఏమిటి?','nee peru emiti?','what is your name?',2],['అన్నం తిన్నావా?','annam tinnaavaa?','did you eat?',2],
+['ఆకలిగా ఉంది','aakaligaa undi','I am hungry',2],['అవును','avunu','yes',2],['కాదు','kaadu','no, it isn’t',2],['వద్దు','vaddu','I don’t want it',2],
+['కావాలి','kaavaali','I want it / need it',2],['ఎంత?','enta?','how much?',2],['చాలా బాగుంది','chaalaa baagundi','very good',2],['ఇక్కడ','ikkada','here',2],
+['అక్కడ','akkada','there',2],['ఈరోజు','eeroju','today',2],['రేపు','repu','tomorrow',2],['నిన్న','ninna','yesterday',2],
+['బడి','badi','school',2],['స్నేహితుడు','snehitudu','friend',2],['పొదుపు','podupu','saving money',2],['ఖర్చు','kharchu','spending',2],
+['నాకు తెలుగు ఇష్టం','naaku telugu ishtam','I like Telugu',2],['నేను నేర్చుకుంటున్నాను','nenu nerchukuntunnaanu','I am learning',2]].map((w,i)=>({id:i,t:w[0],r:w[1],m:w[2],lv:w[3]}));
 const GOALPICS=['bike','pad','handheld','laptop','computer','books','phones','bat','gift','trophy','rocket','target'];
 const GPN={bike:'Bike',pad:'Game controller',handheld:'Handheld console',laptop:'Laptop',computer:'Computer',books:'Books',phones:'Headphones',bat:'Cricket gear',gift:'Toy or gift',trophy:'Trophy',rocket:'Rocket',target:'Something else'};
 let rules={allowSave:true,max:100,alerts:true};
@@ -385,14 +414,15 @@ function reqRow(r,admin){const k=kid(r.kid),b=bal(r.kid),avail=rules.allowSave?b
  <input placeholder="Note for ${esc(k.name)}" id="n${r.id}"><div class="g2"><button class="btn" data-ap="${r.id}" ${short?'disabled':''}>Approve</button><button class="btn soft" data-dc="${r.id}">Decline</button></div>`:''}</div>`}
 
 const PAGES={admin:[['home','Home'],['req','Requests'],['add','Add'],['act','Activity'],['set','Settings']],kid:[['home','Home'],['jobs','Jobs'],['ask','Ask Nanna'],['hist','History'],['set','Settings']]};
-function renderNav(){const pg=isAdm()?PAGES.admin:PAGES.kid,n=pending().length+waiting().length,jb=!isAdm()&&jobsFor(view).filter(c=>!claims.some(x=>x.chore===c.id&&x.kid===view&&x.status==='waiting')).length,mine=!isAdm()&&reqs.filter(r=>r.kid===view&&r.status==='pending').length;
+const kidPages=()=>telOK?[['home','Home'],['tel','Telugu'],['jobs','Jobs'],['ask','Ask'],['hist','History'],['set','Settings']]:PAGES.kid;
+function renderNav(){const pg=isAdm()?PAGES.admin:kidPages(),n=pending().length+waiting().length,jb=!isAdm()&&jobsFor(view).filter(c=>!claims.some(x=>x.chore===c.id&&x.kid===view&&x.status==='waiting')).length,mine=!isAdm()&&reqs.filter(r=>r.kid===view&&r.status==='pending').length;
  $('#nav').innerHTML=pg.map(([k,l])=>k==='add'?`<button class="plus" data-tab="add" aria-label="Add money" ${tab[view]===k?'aria-current="page"':''}>${ico('add')}</button>`:`<button data-tab="${k}" ${tab[view]===k?'aria-current="page"':''}>${ico(k)}${l}${k==='req'&&n?`<span class="badge">${n}</span>`:''}${k==='ask'&&mine?`<span class="badge">${mine}</span>`:''}${k==='jobs'&&jb?`<span class="badge" style="background:#0D9488">${jb}</span>`:''}</button>`).join('');
  const k=kid(view);$('#who').innerHTML=(k?av(k):pav(view))+(k?esc(k.name):esc(pname()))}
 
 function pHome(){const n=pending().length+waiting().length;return clock()+`<div class="tiles"><button class="tile glass" data-tab="req">${icon('bag','tl')}<span>To approve</span><b>${n}</b><span>${n?'waiting for you':'all clear'}</span></button><button class="tile glass" data-tab="set">${icon('wallet','tl')}<span>Next allowance</span><b class="num">${money(kids.reduce((a,k)=>a+(k.allow.on?k.allow.amt:0),0))}</b><span>${nextDay(kids[0].allow.day)}</span></button></div><div class="scr">${kids.map(kidCard).join('')}</div>`}
 function pReq(){const p=pending(),jw=waiting(),past=reqs.filter(r=>r.status!=='pending').sort((a,b)=>b.date-a.date);
  const seg=`<div class="seg" style="margin-bottom:10px">${[['new','New',p.length],['jobs','Jobs',jw.length],['old','Earlier',0]].map(([v,l,c])=>`<button aria-pressed="${reqTab===v}" data-rt="${v}">${l}${c?' ('+c+')':''}</button>`).join('')}</div>`;
- if(reqTab==='jobs')return seg+`<div class="scr"><div class="list">${jw.length?jw.map(c=>{const k=kid(c.kid);return`<div class="card glass" style="gap:8px;margin:0"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>${esc(c.title)}</b><b class="num g">${money(c.price)}</b></div><div class="row" style="font-size:13px;flex-wrap:nowrap">${av(k)}<span class="mute">${esc(k.name)} says it's done · ${fmtD(c.date)}</span></div><div class="g2"><button class="btn" data-cok="${c.id}">Pay ${money(c.price)}</button><button class="btn soft" data-cno="${c.id}">Not done</button></div></div>`}).join(''):'<div class="empty glass">No jobs to check</div>'}</div>
+ if(reqTab==='jobs')return seg+`<div class="scr"><div class="list">${jw.length?jw.map(c=>{const k=kid(c.kid);return`<div class="card glass" style="gap:8px;margin:0"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>${esc(c.title)}</b><b class="num g">${money(c.price)}</b></div><div class="row" style="font-size:13px;flex-wrap:nowrap">${av(k)}<span class="mute">${esc(k.name)} ${c.chore==='telugu'?'finished a Telugu streak':'says it\'s done'} · ${fmtD(c.date)}</span></div><div class="g2"><button class="btn" data-cok="${c.id}">Pay ${money(c.price)}</button><button class="btn soft" data-cno="${c.id}">${c.chore==='telugu'?'Decline':'Not done'}</button></div></div>`}).join(''):'<div class="empty glass">No jobs to check</div>'}</div>
  <div class="sec">Job list <button class="btn soft sm" id="addjob" style="margin-left:auto">+ Add job</button></div><div class="list">${chores.map(c=>`<div class="item glass"><div class="ic">${icon('clip')}</div><div class="t"><b>${esc(c.title)}</b><small>${c.who==='any'?'Both boys':esc(kid(c.who).name)} · ${c.rep?'Repeats':'One-off'}</small></div><b class="num">${money(c.price)}</b><button class="x" data-cdel="${c.id}" aria-label="Delete job"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`).join('')||'<div class="empty glass">No jobs yet</div>'}</div></div>`;
  const l=reqTab==='new'?p:past;
  return seg+`<div class="scr"><div class="list">${l.length?l.map(r=>reqRow(r,1)).join(''):`<div class="empty glass">${reqTab==='new'?'No requests waiting':'Nothing here yet'}</div>`}</div></div>`}
@@ -412,13 +442,14 @@ function themeBody(){const p=prefs[view],t=THEMES[p.theme];return`<div class="g2
  <label>Theme<select id="tsel">${THEMES.map((x,i)=>`<option value="${i}" ${p.theme===i?'selected':''}>${x[0]}</option>`).join('')}</select></label></div>
  <div class="swatch" style="background:linear-gradient(90deg,${t[1]},${t[2]})"><i style="background:${t[3]}"></i></div>`}
 const tg=(id,on,title,sub)=>`<div class="set"><div class="t"><b>${title}</b>${sub?`<small>${sub}</small>`:''}</div><input type="checkbox" class="tg" data-tg="${id}" ${on?'checked':''} aria-label="${title}"></div>`;
-const ACI={links:'phones',look:'palette',allow:'cal',bank:'bank',goal:'target',rq:'bag',boys:'people',data:'calc',int:'line',lockj:'lock',par:'people',jobs:'clip'};
+const ACI={tel:'books',links:'phones',look:'palette',allow:'cal',bank:'bank',goal:'target',rq:'bag',boys:'people',data:'calc',int:'line',lockj:'lock',par:'people',jobs:'clip'};
 const acc=(id,title,sum,body)=>`<details class="acc" data-acc="${id}" ${openAcc.has(id)?'open':''}><summary><span class="ai">${icon(ACI[id])}</span><span class="t"><b>${title}</b><small>${sum}</small></span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></summary><div class="ab">${body}</div></details>`;
 function pSetAdmin(){const p=prefs[view];return`<div class="scr"><div class="card glass grp">
  ${pushRow()}
  ${acc('look','Appearance',(p.mode[0].toUpperCase()+p.mode.slice(1))+' · '+THEMES[p.theme][0],themeBody())}
  ${acc('allow','Weekly allowance',kids.map(k=>k.allow.on?money(k.allow.amt)+' '+DAYS[k.allow.day]:'Off').join(' · '),kids.map(k=>`<div class="sub"><div class="row" style="justify-content:space-between">${av(k)}<b style="flex:1">${esc(k.name)}</b><input type="checkbox" class="tg" data-aon="${k.id}" ${k.allow.on?'checked':''} aria-label="Allowance on for ${esc(k.name)}"></div>
   <div class="g3"><label>Amount<input type="number" min="0" step="0.5" value="${k.allow.amt}" data-aamt="${k.id}"></label><label>Day<select data-aday="${k.id}">${DAYS.map((d,i)=>`<option value="${i}" ${i===k.allow.day?'selected':''}>${d}</option>`).join('')}</select></label><label>To Youth saver<select data-asave="${k.id}">${[0,10,20,25,30,40,50,60,75,100].map(v=>`<option value="${v}" ${v===k.allow.save?'selected':''}>${v}%</option>`).join('')}</select></label></div></div>`).join('')+'<p class="mute" style="margin:0;font-size:13px">Paid automatically on the day, early morning.</p>')}
+${telOK?acc('tel','Telugu lessons',telugu.on?money(telugu.amt)+' per '+telugu.need+'-day streak':'Paused',tg('telon',telugu.on,'Lessons on','Turn off to pause. Streaks are kept')+tg('telap',telugu.approve,'Approve rewards first','They wait in Requests, Jobs')+`<div class="g3"><label>Reward<input id="tamt" type="number" inputmode="decimal" min="0" max="50" step="0.5" value="${telugu.amt}"></label><label>Days<select id="tneed">${[3,5,7,10,14].map(v=>`<option value="${v}" ${v===telugu.need?'selected':''}>${v}</option>`).join('')}</select></label><label>Goes to${jarSel('tjar',telugu.jar)}</label></div>`+kids.map(k=>{const t=tel.find(x=>x.id===k.id)||{};return`<div class="set"><div class="t row" style="flex-wrap:nowrap">${av(k)}<div><b>${esc(k.name)}</b><small>Streak ${tLive(t)} · ${(t.learned||[]).length} words${t.last===tKey()?' · done today':''}</small></div></div><select data-tlv="${k.id}" style="width:130px" aria-label="Telugu level for ${esc(k.name)}">${[[1,'Starter words'],[2,'Phrases']].map(([v,l])=>`<option value="${v}" ${tLevel(k.id)===v?'selected':''}>${l}</option>`).join('')}</select></div>`}).join('')):''}
  ${acc('bank','Bank accounts',kids.map(k=>money(bal(k.id).bank)).join(' · ')+(bankInt.on?' · '+bankInt.rate+'% '+(bankInt.per==='year'?'p.a.':'a month'):''),`<div class="sub">${tg('bint',bankInt.on,'Youth saver interest','Youth saver only · paid on the last day of each month')}<div class="g2"><label>Rate (%)<input id="brate" type="number" inputmode="decimal" min="0" max="50" step="0.05" value="${bankInt.rate}"></label><label>Per<select id="bper"><option value="year" ${bankInt.per==='year'?'selected':''}>Year (paid monthly)</option><option value="month" ${bankInt.per==='month'?'selected':''}>Month</option></select></label></div><small class="mute" style="font-weight:700">This month: ${kids.map(k=>esc(k.name)+' '+money(Math.max(0,bal(k.id).save)*bankRate()/100)).join(' · ')}</small></div>`+kids.map(k=>{const os=tx.find(t=>t.kid===k.id&&t.type==='open'&&t.jar==='save'),oe=tx.find(t=>t.kid===k.id&&t.type==='open'&&t.jar==='spend'),od=os||oe,lg=bal(k.id).bank;return`<div class="sub"><div class="row">${av(k)}<b>${esc(k.name)}</b></div>
   <div class="g2"><label>Youth saver start<input id="bys${k.id}" type="number" inputmode="decimal" min="0" step="0.01" value="${os?os.amt:''}" placeholder="$0.00"></label><label>Everyday start<input id="bev${k.id}" type="number" inputmode="decimal" min="0" step="0.01" value="${oe?oe.amt:''}" placeholder="$0.00"></label></div>
   <label>As of<input id="bd${k.id}" type="date" value="${od?dstr(od.date):''}"></label>
@@ -457,9 +488,47 @@ function pJobs(){const cl=claims.filter(c=>c.kid===view).sort((a,b)=>b.date-a.da
  ${cl.length?`<div class="sec">My finished jobs</div><div class="list">${cl.slice(0,8).map(c=>`<div class="item glass"><div class="t"><b>${esc(c.title)}</b><small>${fmtD(c.date)} · ${money(c.price)}</small></div><span class="pill p-${c.status==='paid'?'approved':c.status==='no'?'declined':'pending'}">${c.status==='paid'?'Paid':c.status==='no'?'Not yet':'Waiting'}</span></div>`).join('')}</div>`:''}</div>`}
 function pHist(){return spendChart([view])+`<div class="scr"><div class="list">${tx.filter(t=>t.kid===view).sort((a,b)=>b.date-a.date||b.id-a.id).map(t=>txRow(t)).join('')}</div></div>`}
 
-const TITLES={jobs:'Jobs',home:'Home',req:'Requests',add:'Add money',act:'Activity',set:'Settings',ask:'Ask Nanna',hist:'History'};
-function render(keep){applyTheme();renderNav();const t=tab[view];$('#xadd').hidden=t!=='add';$('#who').hidden=t==='add';const m=$('#app'),y=m.querySelector('.scr')?.scrollTop||0;$('#ttl').textContent=t==='home'&&!isAdm()?'Hi '+kid(view).name:TITLES[t];
- m.innerHTML=isAdm()?{home:pHome,req:pReq,add:pAdd,act:pAct,set:pSetAdmin}[t]():{home:pHomeKid,jobs:pJobs,ask:pAsk,hist:pHist,set:pSetKid}[t]();const sc=m.querySelector('.scr');if(sc)sc.scrollTop=keep?y:0;
+const SPK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const TCHK='<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
+const tKey=()=>dstr(new Date());
+const tYest=()=>{const x=new Date();x.setDate(x.getDate()-1);return dstr(x)};
+const myTel=()=>tel.find(t=>t.id===view)||{id:view,streak:0,last:'',learned:[]};
+const tLive=t=>(!telugu.on||t.last===tKey()||t.last===tYest())?(t.streak||0):0;
+const tLevel=id=>(telugu.lv&&telugu.lv[id])||1;
+const tWords=lv=>TW.filter(w=>w.lv===lv);
+const tShuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function tToday(){const t=myTel();if(t.last===tKey()&&TW[t.lastWord])return TW[t.lastWord];const l=tWords(tLevel(view)),lr=t.learned||[];return l.find(w=>!lr.includes(w.id))||l[doy()%l.length]}
+function tSay(id){const w=TW[id];if(!w)return;try{const s=window.speechSynthesis;if(!s)return toast('No speech voice on this phone');s.cancel();const u=new SpeechSynthesisUtterance(w.t);u.lang='te-IN';u.rate=.85;const v=s.getVoices().find(v=>/^te/i.test(v.lang));if(v)u.voice=v;else toast('No Telugu voice found on this phone');s.speak(u)}catch(e){toast('Sound could not play')}}
+function tStart(){const t=myTel(),w=tToday(),pool=tWords(tLevel(view)),lr=(t.learned||[]).filter(i=>i!==w.id&&TW[i]);
+ let rev=tShuf(lr).slice(0,3).map(i=>TW[i]);if(rev.length<3)rev=rev.concat(tShuf(pool.filter(x=>x.id!==w.id&&!rev.includes(x))).slice(0,3-rev.length));
+ tq={i:0,qs:[w,...rev].map((x,i)=>({id:x.id,type:i===0||Math.random()<.5?'te':'en',opts:tShuf([x,...tShuf(tWords(x.lv).filter(y=>y.id!==x.id)).slice(0,3)]).map(y=>y.id),pick:null}))};render(1)}
+async function tFinish(){const q=tq;if(q.qs[0].pick!==q.qs[0].id){q.fail=true;return render(1)}
+ q.busy=true;render(1);const ok=await kidApi('telugu',{word:q.qs[0].id});q.busy=false;if(!ok)return render(1);
+ const t=myTel(),won=t.last===tKey()&&!(t.streak>0);
+ q.done=won?'You finished a '+telugu.need+'-day streak!':'Day counted. Streak '+t.streak+' of '+telugu.need+'.';
+ q.sub=won?(telugu.approve?money(telugu.amt)+' is waiting for Nanna to approve.':money(telugu.amt)+' added to '+J[telugu.jar]+'.'):'Today’s word means '+TW[q.qs[0].id].m+'.';
+ if(won)confetti();render(1)}
+function tStreakCard(){const s=tLive(myTel()),n=telugu.need;return`<div class="card glass" style="gap:8px;margin-bottom:10px"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>Streak ${s} of ${n}</b><span class="mute" style="font-size:13px;font-weight:800">${money(telugu.amt)} to ${J[telugu.jar]}</span></div><div class="tdots">${Array.from({length:n},(_,i)=>`<i class="${i<s?'on':''}"></i>`).join('')}</div></div>`}
+function pTel(){const t=myTel(),seg=`<div class="seg" style="margin-bottom:10px"><button aria-pressed="${telTab==='today'}" data-tt="today">Today</button><button aria-pressed="${telTab==='words'}" data-tt="words">My words (${(t.learned||[]).length})</button></div>`;
+ if(telTab==='words'){const l=(t.learned||[]).slice().reverse().map(i=>TW[i]).filter(Boolean);return seg+`<div class="scr"><div class="list">${l.length?l.map(w=>`<div class="item glass"><div class="t" style="flex:1"><b class="tw" style="font-size:22px">${esc(w.t)}</b><small class="mute">${esc(w.r)} · ${esc(w.m)}</small></div><button class="tsay sm" data-ts="${w.id}" aria-label="Hear it">${SPK}</button></div>`).join(''):'<div class="empty glass">Take today’s quiz to add your first word</div>'}</div></div>`}
+ if(!telugu.on)return seg+tStreakCard()+`<div class="card glass tcard"><b style="font-size:20px">Telugu is paused</b><span class="mute">Nanna has paused lessons for now. Your streak is kept.</span></div>`;
+ if(tq&&tq.done)return seg+tStreakCard()+`<div class="card glass tcard"><div style="color:var(--good)">${TCHK}</div><b style="font-size:20px">${esc(tq.done)}</b><span class="mute">${esc(tq.sub||'')}</span><button class="btn" data-tq="close">Back to Telugu</button></div>`;
+ if(tq&&tq.fail){const w=TW[tq.qs[0].id];return seg+tStreakCard()+`<div class="card glass tcard"><b>Almost! Today’s word is</b><div class="tw tbig">${esc(w.t)}</div><div class="trom">${esc(w.r)}</div><div>${esc(w.m)}</div><button class="tsay" data-ts="${w.id}" aria-label="Hear it">${SPK}</button><button class="btn" data-tq="retry">Try the quiz again</button></div>`}
+ if(tq){const c=tq.qs[tq.i],w=TW[c.id],ans=c.pick!=null;
+  return seg+`<div class="card glass tcard" style="justify-content:flex-start"><span class="mute" style="font-weight:800">Question ${tq.i+1} of ${tq.qs.length} · ${tq.i?'Review':'Today’s word'}</span>${c.type==='te'?`<span class="mute">What does this mean?</span><div class="tw" style="font-size:40px">${esc(w.t)}</div><button class="tsay sm" data-ts="${w.id}" aria-label="Hear it">${SPK}</button>`:`<span class="mute">Which one means</span><b style="font-size:22px">${esc(w.m)}</b>`}<div class="topts" style="margin-top:auto">${c.opts.map(id=>{const o=TW[id],cl=ans?(id===c.id?'ok':id===c.pick?'no':''):'';return`<button class="topt ${cl}" data-to="${id}" ${ans?'disabled':''}>${c.type==='te'?esc(o.m):`<span class="tw">${esc(o.t)}</span>`}</button>`}).join('')}</div>${ans?`<button class="btn" style="width:100%" data-tq="next" ${tq.busy?'disabled':''}>${tq.busy?'Saving…':tq.i+1<tq.qs.length?'Next':'Finish'}</button>`:''}</div>`}
+ const w=tToday(),done=t.last===tKey();
+ return seg+tStreakCard()+`<div class="card glass tcard"><span class="pill" style="background:color-mix(in srgb,var(--gold) 30%,transparent)">${tLevel(view)===1?'Starter words':'Phrases'}</span><div class="tw tbig">${esc(w.t)}</div><div class="trom">${esc(w.r)}</div><div style="font-size:17px">${esc(w.m)}</div><button class="tsay" data-ts="${w.id}" aria-label="Hear it">${SPK}</button></div>${done?`<button class="btn soft" disabled>Done for today. New word tomorrow</button>`:`<button class="btn" data-tq="start">Take today’s quiz</button>`}`}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||isAdm())return;const d=b.dataset;
+ if(d.ts!=null)return tSay(+d.ts);
+ if(d.tt){telTab=d.tt;return render()}
+ if(d.to!=null&&tq){const c=tq.qs[tq.i];if(c.pick!=null)return;c.pick=+d.to;if(c.pick===c.id&&c.type==='te')tSay(c.id);return render(1)}
+ if(d.tq==='start'||d.tq==='retry')return tStart();
+ if(d.tq==='next'&&tq){if(tq.busy)return;if(tq.i+1<tq.qs.length){tq.i++;return render(1)}return tFinish()}
+ if(d.tq==='close'){tq=null;return render()}});
+
+const TITLES={tel:'Telugu',jobs:'Jobs',home:'Home',req:'Requests',add:'Add money',act:'Activity',set:'Settings',ask:'Ask Nanna',hist:'History'};
+function render(keep){if(!isAdm()&&tab[view]==='tel'&&!telOK)tab[view]='home';applyTheme();renderNav();const t=tab[view];$('#xadd').hidden=t!=='add';$('#who').hidden=t==='add';const m=$('#app'),y=m.querySelector('.scr')?.scrollTop||0;$('#ttl').textContent=t==='home'&&!isAdm()?'Hi '+kid(view).name:TITLES[t];
+ m.innerHTML=isAdm()?{home:pHome,req:pReq,add:pAdd,act:pAct,set:pSetAdmin}[t]():{home:pHomeKid,tel:pTel,jobs:pJobs,ask:pAsk,hist:pHist,set:pSetKid}[t]();const sc=m.querySelector('.scr');if(sc)sc.scrollTop=keep?y:0;
  if(!keep&&!RM())m.querySelectorAll('[data-cnt]').forEach(el=>{const v=+el.dataset.cnt,t0=performance.now(),f=n=>{const q=Math.min(1,(n-t0)/800);el.textContent=money(v*(1-Math.pow(1-q,3)));if(q<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
 let tt;function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2000)}
 const modal=h=>{$('#mbody').innerHTML=h;$('#modal').classList.add('on')},close=()=>$('#modal').classList.remove('on');
@@ -501,8 +570,8 @@ document.addEventListener('click',e=>{const rv=e.target.closest('[data-rev]');if
  else if(d.gpic){gsel=d.gpic;document.querySelectorAll('[data-gpic]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.gpic===gsel))}
  else if(d.at){askTab=d.at;render()}
  else if(d.did){kidApi('claim',{chore:d.did}).then(ok=>ok&&toast('Sent to Nanna to check'))}
- else if(d.cok){const c=claims.find(x=>x.id==d.cok);c.status='paid';addTx({kid:c.kid,type:'dep',jar:'spend',amt:c.price,cat:'Chores',note:c.title});const ch=chores.find(x=>x.id===c.chore);if(ch&&!ch.rep)chores=chores.filter(x=>x!==ch);notify(c.kid,'💰 '+pname()+' paid '+money(c.price)+' for '+c.title);confetti();render(1);toast('Paid '+kid(c.kid).name)}
- else if(d.cno){const c=claims.find(x=>x.id==d.cno);c.status='no';notify(c.kid,c.title+' isn’t finished yet');render(1)}
+ else if(d.cok){const c=claims.find(x=>x.id==d.cok);c.status='paid';addTx({kid:c.kid,type:'dep',jar:c.jar||'spend',amt:c.price,cat:c.chore==='telugu'?'Telugu':'Chores',note:c.title});const ch=chores.find(x=>x.id===c.chore);if(ch&&!ch.rep)chores=chores.filter(x=>x!==ch);notify(c.kid,'💰 '+pname()+' paid '+money(c.price)+' for '+c.title);confetti();render(1);toast('Paid '+kid(c.kid).name)}
+ else if(d.cno){const c=claims.find(x=>x.id==d.cno);c.status='no';notify(c.kid,c.chore==='telugu'?'Your Telugu streak reward wasn’t approved this time':c.title+' isn’t finished yet');render(1)}
  else if(d.cdel){chores=chores.filter(x=>x.id!=d.cdel);render(1);toast('Job removed')}
  else if(b.id==='addjob')modal(`<h3>New job</h3><label>Job<input id="jt" placeholder="e.g. Wash the car" maxlength="40"></label><div class="g2"><label>Pays ($)<input id="jp" type="number" inputmode="decimal" min="0" step="0.5"></label><label>For<select id="jw"><option value="any">Both boys</option>${kids.map(k=>`<option value="${k.id}">${esc(k.name)}</option>`).join('')}</select></label></div><div class="set" style="border:0"><div class="t"><b>Can be done again</b></div><input type="checkbox" class="tg" id="jr" checked aria-label="Repeat job"></div><div class="g2"><button class="btn" id="jsave">Add job</button><button class="btn soft" id="mx">Cancel</button></div>`);
  else if(b.id==='jsave'){const t=$('#jt').value.trim(),p=parseFloat($('#jp').value);if(!t||!(p>0))return toast('Add a job and price');chores.push({id:nid(),title:t,price:p,who:$('#jw').value,rep:$('#jr').checked});close();render(1);toast('Job added')}
@@ -528,7 +597,7 @@ document.addEventListener('click',e=>{const rv=e.target.closest('[data-rev]');if
  else if(b.id==='rsend'){const it=$('#ri').value.trim(),p=parseFloat($('#rp').value);if(!it||!(p>0))return toast('Add what and the price');if(p>rules.max)return toast('Over the '+money(rules.max)+' limit');kidApi('request',{item:it,price:p,reason:$('#rr').value.trim()}).then(ok=>ok&&toast('Sent to Nanna'))}
 });
 document.addEventListener('change',e=>{const el=e.target,d=el.dataset;
- if(d.tg){const v=el.checked;if(d.tg==='hide'){prefs[view].hide=v;revealed={};savePrefs()}else if(d.tg==='sound'){prefs[view].sound=v;savePrefs()}else if(d.tg==='knot'){prefs[view].notify=v;savePrefs()}else if(d.tg==='int')interest.on=v;else if(d.tg==='bint')bankInt.on=v;else if(d.tg==='p2')parent2.on=v;else rules[d.tg]=v;return render(1)}
+ if(d.tg){const v=el.checked;if(d.tg==='hide'){prefs[view].hide=v;revealed={};savePrefs()}else if(d.tg==='sound'){prefs[view].sound=v;savePrefs()}else if(d.tg==='knot'){prefs[view].notify=v;savePrefs()}else if(d.tg==='int')interest.on=v;else if(d.tg==='bint')bankInt.on=v;else if(d.tg==='p2')parent2.on=v;else if(d.tg==='telon')telugu.on=v;else if(d.tg==='telap')telugu.approve=v;else rules[d.tg]=v;return render(1)}
  if(d.frz){kid(d.frz).freeze=el.checked;notify(d.frz,el.checked?'🔒 Spending is locked for now':'🔓 Spending is unlocked');return render(1)}
  if(el.id==='irate'){interest.rate=+el.value;return render(1)}
  if(el.id==='brate'){bankInt.rate=Math.min(50,Math.max(0,parseFloat(el.value)||0));return render(1)}
@@ -537,6 +606,10 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset;
  if(el.id==='msel'){prefs[view].mode=el.value;savePrefs();return render(1)}
  if(el.id==='tsel'){prefs[view].theme=+el.value;savePrefs();return render(1)}
  if(el.id==='rmax'){rules.max=Math.max(0,parseFloat(el.value)||0);return}
+ if(el.id==='tamt'){telugu.amt=Math.min(50,Math.max(0,Math.round((parseFloat(el.value)||0)*100)/100));return render(1)}
+ if(el.id==='tneed'){telugu.need=+el.value;return render(1)}
+ if(el.id==='tjar'){telugu.jar=el.value==='save'?'save':'spend';return render(1)}
+ if(d.tlv){telugu.lv=Object.assign({},telugu.lv,{[d.tlv]:+el.value});return render(1)}
  const k=kid(d.aon||d.aamt||d.aday||d.asave);if(!k)return;
  if(d.aon)k.allow.on=el.checked;if(d.aamt)k.allow.amt=Math.max(0,parseFloat(el.value)||0);if(d.aday)k.allow.day=+el.value;if(d.asave)k.allow.save=+el.value;render(1)});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
@@ -584,9 +657,9 @@ let HOUSE=qs.get('h')||ls('ms-house'),USER=qs.get('u')||ls('ms-user'),TOK=null,V
 if(qs.get('h')&&qs.get('u')){lsSet('ms-house',HOUSE);lsSet('ms-user',USER)}
 if(USER&&!NAMES[USER])USER=null;
 async function api(body){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),30000);let r;try{r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({house:HOUSE},body)),signal:ctl.signal})}finally{clearTimeout(tm)}if(!r.ok)throw new Error('net');return r.json()}
-const SC=['kids','profiles','tx','reqs','chores','claims','wishes','inbox'],SG=['rules','interest','parent2','bankInt'];
+const SC=['kids','profiles','tx','reqs','chores','claims','wishes','inbox'],SG=['rules','interest','parent2','bankInt','telugu'];
 const sig=x=>JSON.stringify(Object.assign({},x,{u:0}));
-function ser(){return{kids:kids.map(k=>({id:k.id,allow:k.allow,freeze:!!k.freeze,u:k.u||0})),profiles:kids.map(k=>({id:k.id,name:k.name,pic:k.pic||null,colour:k.colour,goal:k.goal||null,u:k.pu||0})),tx,reqs,chores,claims,wishes,inbox,rules,interest,parent2,bankInt}}
+function ser(){return{kids:kids.map(k=>({id:k.id,allow:k.allow,freeze:!!k.freeze,u:k.u||0})),profiles:kids.map(k=>({id:k.id,name:k.name,pic:k.pic||null,colour:k.colour,goal:k.goal||null,u:k.pu||0})),tx,reqs,chores,claims,wishes,inbox,rules,interest,parent2,bankInt,telugu}}
 function takeSnap(){const st=ser();snap={};SC.forEach(c=>st[c].forEach(x=>snap[c+':'+x.id]=sig(x)));SG.forEach(c=>snap[c]=sig(st[c]||{}))}
 function diffOut(){const st=ser(),now=Date.now(),out={};let n=0;
  SC.forEach(c=>{const seen=new Set();out[c]=st[c].filter(x=>{seen.add(c+':'+x.id);if(snap[c+':'+x.id]===sig(x))return false;n++;return true}).map(x=>Object.assign({},x,{u:now}));
@@ -596,7 +669,7 @@ function apply(st){V=st.v||0;const P=st.profiles||[];
  kids=(st.kids||[]).map(k=>{const p=P.find(x=>x.id===k.id)||{};return Object.assign({},k,{name:p.name||NAMES[k.id]||k.id,pic:p.pic||null,colour:p.colour||'#0D9488',goal:p.goal||null,pu:p.u||0})});
  const D=a=>(a||[]).map(x=>Object.assign({},x,{date:new Date(x.date)}));
  tx=D(st.tx);reqs=D(st.reqs);claims=D(st.claims);chores=(st.chores||[]).slice();wishes=(st.wishes||[]).slice();inbox=(st.inbox||[]).slice();
- rules=st.rules||rules;interest=st.interest||interest;bankInt=st.bankInt||bankInt;parent2=st.parent2||parent2;takeSnap();loaded=true}
+ rules=st.rules||rules;interest=st.interest||interest;bankInt=st.bankInt||bankInt;parent2=st.parent2||parent2;telOK=!!st.telugu;if(st.telugu)telugu=Object.assign({lv:{}},st.telugu);tel=(st.tel||[]).slice();takeSnap();loaded=true}
 let loaded=false;
 const busy=()=>syncing||(loaded&&isAdm()&&diffOut());
 async function sync(){if(!TOK||!isAdm()||!loaded)return;if(syncing){again=true;return}const out=diffOut();if(!out)return;syncing=true;
