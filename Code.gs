@@ -48,7 +48,7 @@ function blank() {
     interest: { on: false, rate: 2, u: now },
     bankInt: { on: false, rate: 6, per: 'year', u: now },
     parent2: { on: true, name: 'Amma', colour: '#FB7185', u: now },
-    telugu: { on: true, amt: 2, need: 7, jar: 'spend', approve: true, lv: { su: 2, sb: 1 }, u: now },
+    telugu: { on: true, amt: 2, need: 5, jar: 'spend', approve: true, lv: { su: 2, sb: 1 }, wk: true, u: now },
     tel: [],
     meta: { lastAllow: {}, lastInt: '', lastBank: '' }
   };
@@ -61,10 +61,15 @@ function nid() { return Utilities.getUuid().replace(/-/g, '').slice(0, 12); }
 function live(a) { return (a || []).filter(x => !x.del); }
 // Telugu lessons: settings (parents) and each boy's progress (boys only)
 function telDefaults(s) {
-  if (!s.telugu) s.telugu = { on: true, amt: 2, need: 7, jar: 'spend', approve: true, lv: { su: 2, sb: 1 }, u: 1 };
+  if (!s.telugu) s.telugu = { on: true, amt: 2, need: 5, jar: 'spend', approve: true, lv: { su: 2, sb: 1 }, wk: true, u: 1 };
+  if (!s.telugu.wk) { s.telugu.wk = true; if (+s.telugu.need === 7) s.telugu.need = 5; s.telugu.u = Date.now(); } // now Monday to Friday
   if (!s.tel) s.tel = [];
   return s;
 }
+// lessons run Monday to Friday; a streak only counts school days
+function telKey(d) { return Utilities.formatDate(d, TZ, 'yyyy-MM-dd'); }
+function telDow(d) { return +Utilities.formatDate(d, TZ, 'u'); } // 1 Mon ... 7 Sun
+function telPrev(d) { let x = new Date(d.getTime()); do { x = new Date(x.getTime() - 864e5); } while (telDow(x) > 5); return x; }
 function hash(pin) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, pin + '|' + P.getProperty('HOUSE'))); }
 
 /* ---------- web endpoints ---------- */
@@ -237,7 +242,9 @@ function kidAct(s, me, a, p) {
   if (a === 'telugu') {
     const T = s.telugu;
     if (!T.on) return { error: 'Telugu lessons are paused' };
-    const d0 = new Date(), dk = Utilities.formatDate(d0, TZ, 'yyyy-MM-dd'), yk = Utilities.formatDate(new Date(d0.getTime() - 864e5), TZ, 'yyyy-MM-dd');
+    const d0 = new Date();
+    if (telDow(d0) > 5) return { error: 'Telugu lessons are Monday to Friday' };
+    const dk = telKey(d0), yk = telKey(telPrev(d0));
     let t = s.tel.filter(x => x.id === me)[0];
     if (!t) { t = { id: me, streak: 0, last: '', learned: [], u: now }; s.tel.push(t); }
     if (t.last === dk) return;
@@ -308,8 +315,8 @@ function tick() {
       });
       s.meta.lastBank = mk; changed = true;
     }
-    if (!s.telugu.on) { // paused: keep streaks from breaking
-      const yk = Utilities.formatDate(new Date(now.getTime() - 864e5), TZ, 'yyyy-MM-dd'), k2 = Utilities.formatDate(new Date(now.getTime() - 2 * 864e5), TZ, 'yyyy-MM-dd');
+    if (!s.telugu.on && telDow(now) <= 5) { // paused: keep streaks from breaking
+      const p1 = telPrev(now), yk = telKey(p1), k2 = telKey(telPrev(p1));
       s.tel.forEach(t => { if (t.streak > 0 && t.last === k2) { t.last = yk; changed = true; } });
     }
     const cut = Date.now() - 30 * 864e5, n0 = s.inbox.length;
