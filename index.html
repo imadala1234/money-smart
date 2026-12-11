@@ -8,8 +8,9 @@
 <meta name="theme-color" content="#0D9488">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Money Smart">
-<link rel="apple-touch-icon" href="icons/apple-180.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%230D9488'/%3E%3Crect x='10' y='10' width='22' height='11' rx='2' fill='%23FBBF24' transform='rotate(-9 21 15)'/%3E%3Crect x='8' y='16' width='32' height='23' rx='5' fill='%23fff'/%3E%3Crect x='27' y='22' width='13' height='10' rx='3.5' fill='%2310B981'/%3E%3Ccircle cx='32' cy='27' r='2' fill='%23FBBF24'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-180.png?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=2">
 <meta name="description" content="Money Smart is a family pocket-money app with clear glass cards, pastel themes and a bottom navigation bar. A parent manages two children's balances, Youth saver and Everyday accounts, weekly allowance, goals and purchase requests; each child has his own view to ask for purchases. Settings hold themes, light and dark mode and app rules.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -39,15 +40,28 @@ button,input,select{font:inherit;color:inherit}
 <body>
 <div class="art" id="art" aria-hidden="true"></div>
 <style>
-.splash{position:fixed;inset:0;z-index:40;display:grid;place-content:center;justify-items:center;gap:6px;background:linear-gradient(160deg,#0D9488,#10B981 70%,#FBBF24);color:#fff;transition:opacity .45s;cursor:pointer}
-.splash.out{opacity:0;pointer-events:none}.splash svg{width:150px;height:160px;overflow:visible}
-.splash b{font-size:34px;font-weight:900;animation:sfade .6s 1s both}.splash span{font-weight:800;opacity:.85;animation:sfade .6s 1.2s both}
-.drop{animation:sdrop .8s cubic-bezier(.55,0,.85,.4) .25s both}.pig{transform-box:fill-box;transform-origin:center;animation:sbounce .35s 1s both}
-@keyframes sdrop{from{transform:translateY(-90px);opacity:0}30%{opacity:1}to{transform:none}}
-@keyframes sbounce{50%{transform:scale(1.1)}}
+.splash{position:fixed;inset:0;z-index:40;display:grid;place-content:center;justify-items:center;gap:4px;background:radial-gradient(ellipse 80% 58% at 50% 42%,#123041,#10203a 78%) #10203a;color:#fff;transition:opacity .45s;cursor:pointer}
+.splash.out{opacity:0;pointer-events:none}.splash:not(.go)>*{visibility:hidden}
+.sa{position:relative;width:min(80vw,46vh,400px);aspect-ratio:1;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 8%,#000 92%,transparent),linear-gradient(to right,transparent,#000 8%,#000 92%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom,transparent,#000 8%,#000 92%,transparent),linear-gradient(to right,transparent,#000 8%,#000 92%,transparent);mask-composite:intersect}
+.sa img{position:absolute;display:block;user-select:none;-webkit-user-drag:none}
+.sa-art{inset:0;width:100%;height:100%}
+.sa-glow{position:absolute;left:50%;top:38.5%;width:62%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgba(255,214,120,.75),rgba(251,191,36,.3) 38%,transparent 68%);mix-blend-mode:screen;opacity:.3}
+.sa-coin{position:absolute;left:50%;top:38.5%;width:34%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;overflow:hidden}
+.sa-coin::after{content:"";position:absolute;inset:-30%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%);transform:translateX(-120%);opacity:0}
+.sa-sprout{left:43.6%;top:12.8%;width:13.5%;transform-origin:50% 100%}
+.splash b{font-size:32px;font-weight:900;letter-spacing:.2px;margin-top:2px}.splash span{font-weight:800;color:#FBBF24;letter-spacing:.4px}
+.splash.go .sa-art{animation:sa-on 1s ease-out both}
+.splash.go .sa-glow{animation:sa-glow 1.1s .55s ease-out both}
+.splash.go .sa-coin::after{animation:sa-shine .65s 1.1s ease-in-out both}
+.splash.go .sa-sprout{animation:sa-grow .6s .9s cubic-bezier(.34,1.56,.64,1) both}
+.splash.go b{animation:sfade .55s 1.2s both}.splash.go span{animation:sfade .55s 1.35s both}
+@keyframes sa-on{0%{opacity:0;transform:scale(.86);filter:brightness(.3) saturate(.5)}40%{opacity:1;transform:scale(1);filter:brightness(.38) saturate(.6)}58%{filter:brightness(1.08) saturate(1)}66%{filter:brightness(.6) saturate(.8)}100%{opacity:1;transform:none;filter:none}}
+@keyframes sa-glow{0%{opacity:0;transform:scale(.6)}55%{opacity:1;transform:scale(1.08)}100%{opacity:.3;transform:none}}
+@keyframes sa-shine{0%{opacity:1;transform:translateX(-120%)}100%{opacity:1;transform:translateX(120%)}}
+@keyframes sa-grow{0%{transform:scale(0);opacity:0}25%{opacity:1}100%{transform:none;opacity:1}}
 @keyframes sfade{from{opacity:0;transform:translateY(8px)}}
 </style>
-<div class="splash" id="splash" role="presentation"><svg viewBox="0 0 110 130"></svg><b>Money Smart</b><span>Learn · Save · Grow</span></div>
+<div class="splash" id="splash" role="presentation"><div class="sa"><img class="sa-art" src="icons/splash-art.jpg" alt="" decoding="async"><div class="sa-glow"></div><div class="sa-coin"></div><img class="sa-sprout" src="icons/splash-sprout.png" alt="" decoding="async"></div><b>Money Smart</b><span>Learn · Save · Grow</span></div>
 
 <style>
 .shell{position:relative;z-index:1;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);max-width:640px;margin:0 auto}
@@ -537,8 +551,9 @@ function profModal(){const p=draft,tk={name:p.name,pic:p.pic,colour:p.colour};
  <div class="g2"><button class="btn" id="psaveP">Save</button><button class="btn soft" id="mx">Cancel</button></div>`)}
 document.addEventListener('change',e=>{if(e.target.id!=='pfile'||!e.target.files[0])return;keepName();const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),S=180;c.width=c.height=S;const m=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);draft.pic={t:'i',v:c.toDataURL('image/jpeg',.82)};profModal()};im.onerror=()=>toast('Could not read that picture');im.src=fr.result};fr.readAsDataURL(e.target.files[0])});
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>render(1));
-{const sp=$('#splash');sp.querySelector('svg').innerHTML=`<g transform="translate(12 32) scale(2)"><g class="pig">${IC.saver.replace(/#10B981/g,'#ffffff')}</g></g><g class="drop"><ellipse cx="48" cy="62" rx="24" ry="8" fill="#FBBF24" stroke="#d97706" stroke-width="2.5"/><path d="M48 58v8" stroke="#92400e" stroke-width="2.4" stroke-linecap="round"/></g>`;
- let gone=0;const go=()=>{if(gone)return;gone=1;sp.classList.add('out');setTimeout(()=>sp.remove(),500)};setTimeout(go,RM()?250:2000);sp.addEventListener('click',go)}
+{const sp=$('#splash');let gone=0,started=0;const go=()=>{if(gone)return;gone=1;sp.classList.add('go','out');setTimeout(()=>sp.remove(),500)};
+ const start=()=>{if(started||gone)return;started=1;sp.classList.add('go');setTimeout(go,RM()?250:2300)};
+ Promise.all([...sp.querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0)).then(start);setTimeout(start,900);sp.addEventListener('click',go)}
 
 /* ---------- real app: storage, server, sync ---------- */
 const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
