@@ -40,11 +40,12 @@ button,input,select{font:inherit;color:inherit}
 <body>
 <div class="art" id="art" aria-hidden="true"></div>
 <style>
-.splash{position:fixed;inset:0;z-index:40;display:grid;place-content:center;justify-items:center;gap:4px;background:radial-gradient(ellipse 80% 58% at 50% 42%,#123041,#10203a 78%) #10203a;color:#fff;transition:opacity .45s;cursor:pointer}
+.splash{position:fixed;inset:0;z-index:40;display:grid;place-content:center;justify-items:center;gap:4px;background:#10203a;color:#fff;transition:opacity .45s;cursor:pointer}
 .splash.out{opacity:0;pointer-events:none}.splash:not(.go)>*{visibility:hidden}
-.sa{position:relative;width:min(80vw,46vh,400px);aspect-ratio:1;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 8%,#000 92%,transparent),linear-gradient(to right,transparent,#000 8%,#000 92%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom,transparent,#000 8%,#000 92%,transparent),linear-gradient(to right,transparent,#000 8%,#000 92%,transparent);mask-composite:intersect}
+.sa{position:relative;width:min(80vw,46vh,400px);aspect-ratio:1}
+.sa::before{content:"";position:absolute;inset:-70%;z-index:-1;background:radial-gradient(closest-side,#11283c 40%,#10213a 75%,#10203a);pointer-events:none}
 .sa img{position:absolute;display:block;user-select:none;-webkit-user-drag:none}
-.sa-art{inset:0;width:100%;height:100%}
+.sa-art{inset:0;width:100%;height:100%;-webkit-mask-image:radial-gradient(closest-side,#000 85%,transparent);mask-image:radial-gradient(closest-side,#000 85%,transparent)}
 .sa-glow{position:absolute;left:50%;top:38.5%;width:62%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgba(255,214,120,.75),rgba(251,191,36,.3) 38%,transparent 68%);mix-blend-mode:screen;opacity:.3}
 .sa-coin{position:absolute;left:50%;top:38.5%;width:34%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;overflow:hidden}
 .sa-coin::after{content:"";position:absolute;inset:-30%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%);transform:translateX(-120%);opacity:0}
